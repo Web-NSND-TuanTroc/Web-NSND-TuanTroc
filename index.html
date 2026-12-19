@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>HSK Vocabulary Master — Luyện Gõ Pinyin & Từ Vựng Tiếng Trung</title>
-    <!-- Import Font Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Thư viện đọc file Excel SheetJS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         :root {
@@ -16,307 +14,49 @@
             --card-bg: rgba(255, 255, 255, 0.98);
             --text-color: #1f2937;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        body {
-            background: var(--bg-gradient);
-            color: var(--text-color);
-            min-height: 100vh;
-            padding: 24px 16px;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        .snowflake-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .snowflake {
-            position: absolute;
-            top: -10vh;
-            animation-name: fall, sway;
-            animation-timing-function: linear, ease-in-out;
-            animation-iteration-count: infinite, infinite;
-            user-select: none;
-            opacity: 0.35; 
-        }
-
-        @keyframes fall {
-            0% { top: -10vh; }
-            100% { top: 110vh; }
-        }
-
-        @keyframes sway {
-            0%, 100% { transform: translateX(0); }
-            50% { transform: translateX(20px); }
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            background: var(--card-bg);
-            border-radius: 20px;
-            box-shadow: 0 12px 32px rgba(219, 39, 119, 0.08), 0 2px 6px rgba(0, 0, 0, 0.02);
-            padding: 28px;
-            position: relative;
-            z-index: 2;
-            backdrop-filter: blur(8px);
-        }
-
-        h1 {
-            text-align: center;
-            color: #9d174d;
-            margin-bottom: 24px;
-            font-size: 1.65rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        .controls-section {
-            background: #ffffff;
-            padding: 16px;
-            border-radius: 14px;
-            border: 1px solid #fbcfe8;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-            margin-bottom: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .control-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9rem;
-        }
-
-        .control-group label {
-            font-weight: 600;
-            color: #4b5563;
-        }
-
-        input[type="number"], select, input[type="file"] {
-            padding: 7px 12px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            outline: none;
-            font-size: 0.88rem;
-            background-color: #f9fafb;
-            color: #374151;
-            transition: all 0.2s;
-        }
-
-        input[type="number"]:focus, select:focus {
-            border-color: var(--primary-color);
-            background-color: #fff;
-            box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.15);
-        }
-
-        input[type="number"] {
-            width: 70px;
-            text-align: center;
-        }
-
-        button {
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.88rem;
-            transition: all 0.2s;
-            box-shadow: 0 2px 4px rgba(219, 39, 119, 0.2);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-        }
-
-        button:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(219, 39, 119, 0.3);
-        }
-
-        button.muted {
-            background-color: #6b7280;
-            box-shadow: 0 2px 4px rgba(107, 114, 128, 0.2);
-        }
-        button.muted:hover {
-            background-color: #4b5563;
-        }
-
-        button.btn-warning {
-            background-color: #ea580c;
-            box-shadow: 0 2px 4px rgba(234, 88, 12, 0.2);
-        }
-        button.btn-warning:hover {
-            background-color: #c2410c;
-        }
-
-        .main-content-wrapper {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .stats-bar {
-            order: 1;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #fff5f8;
-            border: 1px solid #fecdd3;
-            padding: 14px 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #831843;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .table-responsive {
-            order: 2;
-            width: 100%;
-            overflow-x: auto;
-            border-radius: 12px;
-            border: 1px solid #f3f4f6;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-        }
-
-        .progress-bar-container {
-            width: 100%;
-            height: 7px;
-            background: #f3e8ff;
-            border-radius: 4px;
-            margin-top: 6px;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #ec4899, #db2777);
-            width: 0%;
-            transition: width 0.3s ease;
-            border-radius: 4px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            table-layout: fixed;
-        }
-
-        th {
-            background-color: #fce7f3;
-            color: #831843;
-            font-size: 0.95rem;
-            font-weight: 700;
-            padding: 14px 10px;
-            text-align: center;
-            border-bottom: 2px solid #fbcfe8;
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 14px 10px;
-            text-align: center;
-            border-bottom: 1px solid #f3f4f6;
-            font-size: 0.92rem;
-            word-wrap: break-word;
-            vertical-align: middle;
-        }
-
-        tr.row-correct {
-            background-color: #ecfdf5 !important;
-        }
-
-        tr.row-wrong {
-            background-color: #fef2f2 !important;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: var(--bg-gradient); color: var(--text-color); min-height: 100vh; padding: 24px 16px; position: relative; overflow-x: hidden; }
+        .snowflake-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .snowflake { position: absolute; top: -10vh; animation-name: fall, sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; user-select: none; opacity: 0.35; }
+        @keyframes fall { 0% { top: -10vh; } 100% { top: 110vh; } }
+        @keyframes sway { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(20px); } }
+        .container { max-width: 1100px; margin: 0 auto; background: var(--card-bg); border-radius: 20px; box-shadow: 0 12px 32px rgba(219, 39, 119, 0.08), 0 2px 6px rgba(0, 0, 0, 0.02); padding: 28px; position: relative; z-index: 2; backdrop-filter: blur(8px); }
+        h1 { text-align: center; color: #9d174d; margin-bottom: 24px; font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
+        .controls-section { background: #ffffff; padding: 16px; border-radius: 14px; border: 1px solid #fbcfe8; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03); margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+        .control-group { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+        .control-group label { font-weight: 600; color: #4b5563; }
+        input[type="number"], select, input[type="file"] { padding: 7px 12px; border: 1px solid #e5e7eb; border-radius: 8px; outline: none; font-size: 0.88rem; background-color: #f9fafb; color: #374151; transition: all 0.2s; }
+        input[type="number"]:focus, select:focus { border-color: var(--primary-color); background-color: #fff; box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.15); }
+        input[type="number"] { width: 70px; text-align: center; }
+        button { background-color: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: all 0.2s; box-shadow: 0 2px 4px rgba(219, 39, 119, 0.2); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+        button:hover { background-color: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 4px 8px rgba(219, 39, 119, 0.3); }
+        button.muted { background-color: #6b7280; box-shadow: 0 2px 4px rgba(107, 114, 128, 0.2); }
+        button.muted:hover { background-color: #4b5563; }
+        button.btn-warning { background-color: #ea580c; box-shadow: 0 2px 4px rgba(234, 88, 12, 0.2); }
+        button.btn-warning:hover { background-color: #c2410c; }
+        .main-content-wrapper { display: flex; flex-direction: column; }
+        .stats-bar { order: 1; display: flex; justify-content: space-between; align-items: center; background: #fff5f8; border: 1px solid #fecdd3; padding: 14px 20px; border-radius: 12px; margin-bottom: 20px; font-weight: 600; font-size: 0.9rem; color: #831843; flex-wrap: wrap; gap: 12px; }
+        .table-responsive { order: 2; width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid #f3f4f6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02); }
+        .progress-bar-container { width: 100%; height: 7px; background: #f3e8ff; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #ec4899, #db2777); width: 0%; transition: width 0.3s ease; border-radius: 4px; }
+        table { width: 100%; border-collapse: collapse; background: white; table-layout: fixed; }
+        th { background-color: #fce7f3; color: #831843; font-size: 0.95rem; font-weight: 700; padding: 14px 10px; text-align: center; border-bottom: 2px solid #fbcfe8; white-space: nowrap; }
+        td { padding: 14px 10px; text-align: center; border-bottom: 1px solid #f3f4f6; font-size: 0.92rem; word-wrap: break-word; vertical-align: middle; }
+        tr.row-correct { background-color: #ecfdf5 !important; }
+        tr.row-wrong { background-color: #fef2f2 !important; }
         .col-stt { width: 55px; font-weight: 600; color: #4b5563; }
         .col-hanzi { width: 28%; }
         .col-pinyin { width: 22%; }
         .col-viet { width: 24%; }
         .col-input { width: 26%; }
-
         td.col-hanzi span { font-size: 1.25rem; font-weight: 700; color: #111827; line-height: 1.4; }
         td.col-pinyin { color: #4b5563; font-weight: 500; }
         td.col-viet { color: #1f2937; font-weight: 500; }
-
-        .col-input textarea { 
-            width: 100%;
-            height: auto;
-            min-height: 40px;
-            padding: 6px 8px;
-            border: none;
-            border-bottom: 2px solid #cbd5e1;
-            border-radius: 0;
-            text-align: left;
-            font-size: 1.25rem;
-            font-weight: 700;
-            font-family: inherit;
-            display: block;
-            background-color: transparent;
-            transition: border-color 0.2s;
-            resize: none;
-            overflow: hidden;
-            white-space: pre-wrap;
-            word-break: break-word;
-            line-height: 1.4;
-        }
-
-        .col-input textarea:focus {
-            border-bottom-color: var(--primary-color);
-            background-color: rgba(255, 255, 255, 0.8);
-            box-shadow: none;
-            outline: none;
-        }
-
-        .audio-btn {
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            font-size: 1.1rem;
-            padding: 2px 6px;
-            margin-left: 4px;
-            border-radius: 6px;
-            display: inline-block;
-            transition: background 0.2s;
-            box-shadow: none;
-            color: var(--primary-color);
-        }
-        .audio-btn:hover {
-            background: #fbcfe8;
-            transform: none;
-        }
-
-        #loadingStatus {
-            font-size: 0.88rem;
-            font-weight: 600;
-        }
-
-        /* Tối ưu cân đối riêng cho Điện thoại */
+        .col-input textarea { width: 100%; height: auto; min-height: 40px; padding: 6px 8px; border: none; border-bottom: 2px solid #cbd5e1; border-radius: 0; text-align: left; font-size: 1.25rem; font-weight: 700; font-family: inherit; display: block; background-color: transparent; transition: border-color 0.2s; resize: none; overflow: hidden; white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
+        .col-input textarea:focus { border-bottom-color: var(--primary-color); background-color: rgba(255, 255, 255, 0.8); box-shadow: none; outline: none; }
+        .audio-btn { background: transparent; border: none; cursor: pointer; font-size: 1.1rem; padding: 2px 6px; margin-left: 4px; border-radius: 6px; display: inline-block; transition: background 0.2s; box-shadow: none; color: var(--primary-color); }
+        .audio-btn:hover { background: #fbcfe8; transform: none; }
+        #loadingStatus { font-size: 0.88rem; font-weight: 600; }
         @media screen and (max-width: 768px) {
             body { padding: 4px; }
             .container { padding: 10px 6px; border-radius: 10px; }
@@ -324,45 +64,27 @@
             .controls-section { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; }
             .control-group { justify-content: space-between; width: 100%; }
             .control-group input[type="file"], .control-group select { flex: 1; max-width: 60%; }
-            
             .table-responsive { order: 1; margin-bottom: 12px; }
-            .stats-bar { 
-                order: 2; 
-                margin-bottom: 0;
-                font-size: 0.82rem; 
-                padding: 8px 10px; 
-            }
-
+            .stats-bar { order: 2; margin-bottom: 0; font-size: 0.82rem; padding: 8px 10px; }
             table { font-size: 0.85rem; table-layout: fixed; }
             th, td { padding: 10px 4px; vertical-align: middle; }
-            
-            /* Tỷ lệ cột tối ưu gọn gàng trên mobile */
             .col-stt { width: 32px; font-size: 0.75rem; }
             .col-hanzi { width: 28%; }
             .col-pinyin { width: 20%; }
             .col-viet { width: 24%; }
             .col-input { width: 28%; }
-
             td.col-hanzi span { font-size: 1.0rem; line-height: 1.3; }
             td.col-pinyin { font-size: 0.78rem; line-height: 1.3; }
             td.col-viet { font-size: 0.8rem; line-height: 1.3; }
-            
-            .col-input textarea { 
-                padding: 4px 2px; 
-                font-size: 1.0rem !important;
-                line-height: 1.3;
-            }
+            .col-input textarea { padding: 4px 2px; font-size: 1.0rem !important; line-height: 1.3; }
             .audio-btn { font-size: 0.85rem; padding: 1px; }
         }
     </style>
 </head>
 <body>
-
     <div id="snowflakeContainer" class="snowflake-container"></div>
-
     <div class="container">
         <h1>🌸 HSK Vocabulary Master — Luyện Gõ Pinyin & Từ Vựng Tiếng Trung 🌸</h1>
-
         <div class="controls-section">
             <div class="control-group">
                 <label>Từ câu:</label>
@@ -370,12 +92,10 @@
                 <label>đến</label>
                 <input type="number" id="rangeTo" value="10" min="1">
             </div>
-
             <div class="control-group">
                 <label>Số câu:</label>
                 <input type="number" id="quizSize" value="10" min="1" max="100">
             </div>
-
             <div class="control-group">
                 <label>Kiểu trộn:</label>
                 <select id="shuffleSelect">
@@ -383,7 +103,6 @@
                     <option value="random">Ngẫu nhiên</option>
                 </select>
             </div>
-
             <div class="control-group">
                 <label>Chế độ:</label>
                 <select id="modeSelect">
@@ -392,7 +111,6 @@
                     <option value="listening_mode">🔊 Luyện Nghe ➔ Gõ Từ</option>
                 </select>
             </div>
-
             <div class="control-group">
                 <label>Tốc độ:</label>
                 <select id="speedSelect">
@@ -401,16 +119,13 @@
                     <option value="0.5">0.5x</option>
                 </select>
             </div>
-
             <div class="control-group">
                 <button id="btnAudioToggle">🔊 Âm thanh</button>
             </div>
-
             <div class="control-group">
                 <input type="file" id="excelFile" accept=".xlsx, .xls">
                 <span id="loadingStatus"></span>
             </div>
-
             <div class="control-group" style="margin-left: auto; flex-wrap: wrap; gap: 8px;">
                 <button id="btnNewQuiz">🔄 Đề mới</button>
                 <button id="btnRetryQuiz">🔁 Làm lại</button>
@@ -418,7 +133,6 @@
                 <button id="btnReset" class="muted">🗑️ Reset</button>
             </div>
         </div>
-
         <div class="main-content-wrapper">
             <div class="stats-bar">
                 <div>Tổng số: <span id="statTotal">0</span></div>
@@ -431,7 +145,6 @@
                     <div id="progressBar" class="progress-bar"></div>
                 </div>
             </div>
-
             <div class="table-responsive">
                 <table>
                     <thead>
@@ -456,8 +169,7 @@
             container.innerHTML = '';
             const icons = ['🌸', '❄', '🌸', '❆', '🌺'];
             const isMobile = window.innerWidth <= 768;
-            const count = isMobile ? 25 : 50; 
-            
+            const count = isMobile ? 25 : 50;
             const fragment = document.createDocumentFragment();
             for (let i = 0; i < count; i++) {
                 const flake = document.createElement('div');
@@ -486,15 +198,38 @@
             {"chinese": "属", "type": "Động từ", "pinyin": "shǔ", "meaning": "Cầm tinh, thuộc về"}
         ];
 
-        const SECRET_Z1_KEY = "CAMTU2019S2THANHAN2025"; 
+        const SECRET_Z1_KEY = "CAMTU2019S2THANHAN2025";
 
         let fullVocabData = [];
         let currentQuizData = [];
+        let rowSpeechTexts = {};
         let timerInterval = null;
         let secondsElapsed = 0;
         let isTimerRunning = false;
         let sequentialOffset = 0;
         let isAudioEnabled = true;
+        let audioUnlocked = false;
+        let voicesCache = [];
+
+        function loadVoices() {
+            if ('speechSynthesis' in window) {
+                voicesCache = window.speechSynthesis.getVoices() || [];
+            }
+        }
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function unlockAudioOnce() {
+            if (audioUnlocked || !('speechSynthesis' in window)) return;
+            audioUnlocked = true;
+            try {
+                const u = new SpeechSynthesisUtterance('');
+                u.volume = 0;
+                window.speechSynthesis.speak(u);
+            } catch (_) {}
+        }
 
         function autoResizeTextarea(elem) {
             if (!elem) return;
@@ -514,40 +249,66 @@
         const btnAudioToggle = document.getElementById('btnAudioToggle');
         if (btnAudioToggle) {
             btnAudioToggle.addEventListener('click', function() {
+                unlockAudioOnce();
                 isAudioEnabled = !isAudioEnabled;
                 if (isAudioEnabled) {
                     btnAudioToggle.innerHTML = "🔊 Âm thanh";
                     btnAudioToggle.classList.remove('muted');
-                    speakText("好");
+                    speakText("好", true);
                 } else {
                     btnAudioToggle.innerHTML = "🔇 Âm thanh";
                     btnAudioToggle.classList.add('muted');
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                 }
             });
         }
 
         let speechTimeout = null;
-        function speakText(text) {
+        function pickChineseVoice() {
+            if (!voicesCache || voicesCache.length === 0) loadVoices();
+            return (
+                voicesCache.find(v => /zh-CN|cmn-Hans/i.test(v.lang)) ||
+                voicesCache.find(v => /^zh/i.test(v.lang)) ||
+                null
+            );
+        }
+
+        function speakText(text, immediate = false) {
             if (!isAudioEnabled || !text) return;
             if (!('speechSynthesis' in window)) return;
 
-            window.speechSynthesis.cancel();
-            if (speechTimeout) clearTimeout(speechTimeout);
+            const runSpeak = () => {
+                try {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-CN';
+                    const voice = pickChineseVoice();
+                    if (voice) utterance.voice = voice;
+                    const speedSelectElem = document.getElementById('speedSelect');
+                    utterance.rate = speedSelectElem ? parseFloat(speedSelectElem.value) : 1.0;
+                    window.speechSynthesis.speak(utterance);
+                } catch (_) {}
+            };
 
-            speechTimeout = setTimeout(() => {
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'zh-CN';
-                
-                const speedSelectElem = document.getElementById('speedSelect');
-                utterance.rate = speedSelectElem ? parseFloat(speedSelectElem.value) : 1.0;
-                window.speechSynthesis.speak(utterance);
-            }, 50);
+            if (speechTimeout) clearTimeout(speechTimeout);
+            if (immediate) {
+                runSpeak();
+            } else {
+                speechTimeout = setTimeout(runSpeak, 10);
+            }
+        }
+
+        function speakRow(index) {
+            unlockAudioOnce();
+            const item = currentQuizData[index];
+            if (!item) return;
+            const textToSpeak = rowSpeechTexts[index] || extractOutsideText(item.chinese) || item.chinese;
+            speakText(textToSpeak, true);
         }
 
         function getWrongWords() {
-            try {
-                return JSON.parse(localStorage.getItem('wrong_words')) || [];
-            } catch(e) { return []; }
+            try { return JSON.parse(localStorage.getItem('wrong_words')) || []; }
+            catch(e) { return []; }
         }
 
         function saveWrongWord(item) {
@@ -575,58 +336,82 @@
             if (!str) return '';
             return str.normalize('NFD')
                       .replace(/[\u0300-\u036f]/g, '')
-                      .replace(/ü/g, 'v')
-                      .replace(/Ü/g, 'v')
+                      .replace(/ü/g, 'v').replace(/Ü/g, 'v')
                       .toLowerCase();
+        }
+
+        function normalizeInvisible(str) {
+            return (str || '')
+                .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '')
+                .normalize('NFC');
         }
 
         function cleanString(str) {
             if (!str) return '';
-            let noBracket = str.replace(/\([^)]*\)/g, '')
-                               .replace(/（[^）]*）/g, '')
-                               .replace(/\[[^\]]*\]/g, '')
-                               .replace(/【[^】]*】/g, '');
-            return noBracket.normalize('NFC').toLowerCase().trim();
+            return normalizeInvisible(str).toLowerCase().trim();
         }
 
         function cleanLoose(str) {
             if (!str) return '';
-            return str.toString()
+            return normalizeInvisible(str)
                       .normalize('NFD')
                       .replace(/[\u0300-\u036f]/g, '')
                       .toLowerCase()
                       .replace(/[\u2000-\u206F\u2E00-\u2E7F\\'!"#$%&()*+,\-./:;<=>?@\[\]^_`{|}~，。！？：；“”‘’（）【】《》、]/g, '')
-                      .replace(/\s+/g, ' ')
+                      .replace(/\s+/g, '')
                       .trim();
         }
 
-        function splitVariants(str) {
-            if (!str) return [];
-            let noBracket = str.replace(/\([^)]*\)/g, '')
-                               .replace(/（[^）]*）/g, '')
-                               .replace(/\[[^\]]*\]/g, '')
-                               .replace(/【[^】]*】/g, '');
-            let rawParts = noBracket.split(/[/,;|\n]+/);
-            let variants = [];
+        function extractBracketParts(str) {
+            const src = normalizeInvisible(str);
+            if (!src) return { outside: '', insides: [] };
+            const regex = /\(([^)]*)\)|（([^）]*)）|\[([^\]]*)\]|【([^】]*)】/g;
+            const insides = [];
+            let match;
+            while ((match = regex.exec(src)) !== null) {
+                const content = (match[1] ?? match[2] ?? match[3] ?? match[4] ?? '').trim();
+                if (content) insides.push(content);
+            }
+            const outside = src.replace(regex, '').replace(/\s+/g, ' ').trim();
+            return { outside, insides };
+        }
+
+        function extractOutsideText(str) {
+            return extractBracketParts(str).outside;
+        }
+
+        function buildSegmentVariants(segmentStr) {
+            if (!segmentStr) return [];
+            const rawParts = segmentStr.split(/[/,;|\n]+/);
+            const variants = [];
             rawParts.forEach(part => {
-                let cleaned = cleanString(part);
+                const cleaned = cleanString(part);
                 if (cleaned) {
                     variants.push(cleaned);
-                    let noTone = removePinyinTones(cleaned);
-                    if (noTone && !variants.includes(noTone)) {
-                        variants.push(noTone);
-                    }
+                    const noTone = removePinyinTones(cleaned);
+                    if (noTone && !variants.includes(noTone)) variants.push(noTone);
                 }
             });
-            return variants;
+            return variants.map(s => cleanLoose(s)).filter(Boolean);
+        }
+
+        function getFieldBranches(str) {
+            const { outside, insides } = extractBracketParts(str);
+            const branches = [];
+            if (outside) branches.push({ source: 'outside', raw: outside, variants: buildSegmentVariants(outside) });
+            insides.forEach(inside => branches.push({ source: 'inside', raw: inside, variants: buildSegmentVariants(inside) }));
+            if (branches.length === 0 && str) {
+                branches.push({ source: 'outside', raw: str, variants: buildSegmentVariants(str) });
+            }
+            return branches;
         }
 
         window.onload = function() {
             const savedData = localStorage.getItem('hsk_vocab_data');
             if (savedData) {
-                try { 
+                try {
                     fullVocabData = JSON.parse(savedData);
-                    if(!fullVocabData || fullVocabData.length === 0 || !fullVocabData[0].chinese) {
+                    if (!fullVocabData || fullVocabData.length === 0 || !fullVocabData[0].chinese) {
                         fullVocabData = [...EMBEDDED_VOCAB_DATA];
                     }
                 } catch(e) { fullVocabData = [...EMBEDDED_VOCAB_DATA]; }
@@ -635,7 +420,7 @@
             }
             const rangeToElem = document.getElementById('rangeTo');
             if (rangeToElem) rangeToElem.value = fullVocabData.length;
-            
+
             document.getElementById('btnNewQuiz').addEventListener('click', startNewQuiz);
             document.getElementById('btnRetryQuiz').addEventListener('click', retryCurrentQuiz);
             document.getElementById('btnReviewWrong').addEventListener('click', startWrongWordsQuiz);
@@ -682,7 +467,6 @@
             excelFileElem.addEventListener('change', function(e) {
                 const file = e.target.files[0];
                 if (!file) return;
-
                 const statusText = document.getElementById('loadingStatus');
                 if (statusText) { statusText.innerText = "⏳ Đang đọc..."; statusText.style.color = "#db2777"; }
 
@@ -692,14 +476,12 @@
                         const data = new Uint8Array(e.target.result);
                         const workbook = XLSX.read(data, { type: 'array' });
                         const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-
-                        const cellZ1 = worksheet['Z1'] ? worksheet['Z1'].v.toString().trim() : '';
+                        const cellZ1 = worksheet['Z1'] && worksheet['Z1'].v !== undefined ? worksheet['Z1'].v.toString().trim() : '';
                         if (cellZ1 !== SECRET_Z1_KEY) {
                             alert("Bản quyền file không hợp lệ hoặc sai mã xác thực!");
                             if (statusText) { statusText.innerText = "❌ Sai mã xác thực bản quyền!"; statusText.style.color = "#dc2626"; }
                             return;
                         }
-
                         const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
                         let headerRowIndex = 0;
                         for (let i = 0; i < Math.min(rows.length, 5); i++) {
@@ -709,34 +491,22 @@
                                 break;
                             }
                         }
-
                         const parsedData = [];
                         for (let i = headerRowIndex + 1; i < rows.length; i++) {
                             const row = rows[i];
                             if (!row || row.length === 0) continue;
-
                             let chinese = row[1] ? row[1].toString().trim() : (row[0] ? row[0].toString().trim() : '');
                             let pinyin  = row[2] ? row[2].toString().trim() : (row[1] ? row[1].toString().trim() : '');
                             let meaning = row[3] ? row[3].toString().trim() : (row[2] ? row[2].toString().trim() : '');
-
-                            if (chinese || meaning) {
-                                parsedData.push({ chinese, type: '', pinyin, meaning });
-                            }
+                            if (chinese || meaning) parsedData.push({ chinese, type: '', pinyin, meaning });
                         }
-
                         if (parsedData.length === 0) {
                             alert("Không tìm thấy dữ liệu từ vựng hợp lệ trong file!");
                             return;
                         }
-
                         fullVocabData = parsedData;
                         localStorage.setItem('hsk_vocab_data', JSON.stringify(fullVocabData));
-                        
-                        if (statusText) { 
-                            statusText.innerText = `✅ Đã nạp ${fullVocabData.length} từ!`; 
-                            statusText.style.color = "#10b981"; 
-                        }
-                        
+                        if (statusText) { statusText.innerText = `✅ Đã nạp ${fullVocabData.length} từ!`; statusText.style.color = "#10b981"; }
                         document.getElementById('rangeFrom').value = 1;
                         document.getElementById('rangeTo').value = fullVocabData.length;
                         sequentialOffset = 0;
@@ -749,54 +519,44 @@
 
         function startNewQuiz() {
             if (!fullVocabData || fullVocabData.length === 0) fullVocabData = [...EMBEDDED_VOCAB_DATA];
-            
             let fromIdx = parseInt(document.getElementById('rangeFrom').value) || 1;
             let toIdx = parseInt(document.getElementById('rangeTo').value) || fullVocabData.length;
             const size = parseInt(document.getElementById('quizSize').value) || 10;
             const shuffleSelectElem = document.getElementById('shuffleSelect');
             const shuffleMode = shuffleSelectElem ? shuffleSelectElem.value : 'sequential';
-
             if (fromIdx < 1) fromIdx = 1;
             if (toIdx > fullVocabData.length) toIdx = fullVocabData.length;
-            if (fromIdx > toIdx) { let temp = fromIdx; fromIdx = toIdx; toIdx = temp; }
-
+            if (fromIdx > toIdx) { let t = fromIdx; fromIdx = toIdx; toIdx = t; }
             document.getElementById('rangeFrom').value = fromIdx;
             document.getElementById('rangeTo').value = toIdx;
-
             const slicedData = fullVocabData.slice(fromIdx - 1, toIdx);
             if (slicedData.length === 0) return;
 
             let processedData = [];
             if (shuffleMode === 'random') {
-                const shuffled = fisherYatesShuffle(slicedData);
-                processedData = shuffled.slice(0, Math.min(size, slicedData.length));
+                processedData = fisherYatesShuffle(slicedData).slice(0, Math.min(size, slicedData.length));
             } else {
                 if (sequentialOffset >= slicedData.length) sequentialOffset = 0;
                 processedData = slicedData.slice(sequentialOffset, sequentialOffset + size);
                 sequentialOffset += size;
             }
-
             currentQuizData = processedData;
-            resetTimer(); 
+            rowSpeechTexts = {};
+            resetTimer();
             renderTable();
         }
 
         function startWrongWordsQuiz() {
             const wrongList = getWrongWords();
-            if (wrongList.length === 0) {
-                alert("Chúc mừng! Hiện tại bạn không có từ nào bị sai.");
-                return;
-            }
+            if (wrongList.length === 0) { alert("Chúc mừng! Hiện tại bạn không có từ nào bị sai."); return; }
             currentQuizData = fisherYatesShuffle(wrongList);
+            rowSpeechTexts = {};
             resetTimer();
             renderTable();
         }
 
-        function retryCurrentQuiz() { 
-            if (currentQuizData.length > 0) {
-                resetTimer();
-                renderTable();
-            } 
+        function retryCurrentQuiz() {
+            if (currentQuizData.length > 0) { rowSpeechTexts = {}; resetTimer(); renderTable(); }
         }
 
         function resetAllData() {
@@ -809,6 +569,7 @@
                 document.getElementById('rangeFrom').value = 1;
                 document.getElementById('rangeTo').value = fullVocabData.length;
                 sequentialOffset = 0;
+                rowSpeechTexts = {};
                 updateWrongCountBadge();
                 startNewQuiz();
             }
@@ -824,23 +585,8 @@
             currentQuizData.forEach((item, index) => {
                 const tr = document.createElement('tr');
                 tr.id = `row_${index}`;
-
-                let displayChinese = item.chinese; 
-                let displayPinyin  = '***';
-                let displayMeaning = '***';
-
-                if (mode === 'chinese_to_viet') {
-                    displayPinyin = '***';
-                    displayMeaning = '***';
-                } else if (mode === 'viet_to_chinese') {
-                    displayChinese = '***';
-                    displayPinyin = '***';
-                    displayMeaning = item.meaning || '---';
-                } else if (mode === 'listening_mode') {
-                    displayChinese = '***';
-                    displayPinyin = '***';
-                    displayMeaning = '***';
-                }
+                let displayChinese = item.chinese, displayPinyin = '***', displayMeaning = '***';
+                if (mode === 'viet_to_chinese') displayMeaning = item.meaning || '---';
 
                 tr.innerHTML = `
                     <td class="col-stt">${index + 1}</td>
@@ -851,58 +597,52 @@
                     <td id="pinyin_${index}" class="col-pinyin">${displayPinyin}</td>
                     <td id="meaning_${index}" class="col-viet">${displayMeaning}</td>
                     <td class="col-input">
-                        <textarea id="input_${index}" 
+                        <textarea id="input_${index}"
                                 rows="1"
-                                enterkeyhint="next" 
+                                enterkeyhint="next"
                                 autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
                                 oninput="checkAndStartTimer(); autoResizeTextarea(this);"
+                                onblur="checkAnswer(${index})"
                                 onkeydown="handleInputEnter(event, ${index}, '${mode}')"></textarea>
                     </td>
                 `;
 
-                const audioWrapSpan = tr.querySelector(`#audio_wrap_${index}`);
-                if (mode === 'chinese_to_viet' || mode === 'listening_mode') {
-                    if(audioWrapSpan) {
-                        audioWrapSpan.innerHTML = `<button class="audio-btn" onclick="speakText('${item.chinese.replace(/'/g, "\\'")}')" title="Nghe">🔊</button>`;
-                    }
+                const textarea = tr.querySelector(`#input_${index}`);
+                if (textarea) {
+                    textarea.addEventListener('compositionend', () => {
+                        autoResizeTextarea(textarea);
+                        checkAnswer(index);
+                    });
                 }
 
+                const audioWrapSpan = tr.querySelector(`#audio_wrap_${index}`);
+                if ((mode === 'chinese_to_viet' || mode === 'listening_mode') && audioWrapSpan) {
+                    audioWrapSpan.innerHTML = `<button class="audio-btn" onclick="speakRow(${index})" title="Nghe">🔊</button>`;
+                }
                 tbody.appendChild(tr);
             });
 
             updateStats();
-
             if (currentQuizData.length > 0) {
                 const firstInput = document.getElementById('input_0');
-                if (firstInput) {
-                    firstInput.focus();
-                    autoResizeTextarea(firstInput);
-                }
-                if (mode === 'listening_mode') {
-                    speakText(currentQuizData[0].chinese);
-                }
+                if (firstInput) { firstInput.focus(); autoResizeTextarea(firstInput); }
+                if (mode === 'listening_mode') speakRow(0);
             }
         }
 
         function handleInputEnter(event, currentIndex, mode) {
+            if (event.isComposing) return;
             if (event.key === 'Enter' || event.keyCode === 13) {
                 event.preventDefault();
-                
-                try {
-                    checkAnswer(currentIndex);
-                } catch (e) {
-                    console.error("Lỗi khi chấm điểm:", e);
-                }
-
+                unlockAudioOnce();
+                try { checkAnswer(currentIndex); } catch (e) { console.error("Lỗi khi chấm điểm:", e); }
                 const nextIndex = currentIndex + 1;
                 const nextInput = document.getElementById(`input_${nextIndex}`);
                 if (nextInput) {
                     nextInput.focus();
                     autoResizeTextarea(nextInput);
                     nextInput.select();
-                    if (mode === 'listening_mode' && currentQuizData[nextIndex]) {
-                        speakText(currentQuizData[nextIndex].chinese);
-                    }
+                    if (mode === 'listening_mode' && currentQuizData[nextIndex]) speakRow(nextIndex);
                 }
             }
         }
@@ -912,16 +652,12 @@
             const s2 = cleanLoose(str2);
             if (s1 === s2) return 1.0;
             if (!s1 || !s2) return 0.0;
-
-            const len1 = s1.length;
-            const len2 = s2.length;
+            const len1 = s1.length, len2 = s2.length;
             const track = Array(len2 + 1).fill(null).map(() => Array(len1 + 1).fill(null));
-
-            for (let i = 0; i <= len1; i += 1) track[0][i] = i;
-            for (let j = 0; j <= len2; j += 1) track[j][0] = j;
-
-            for (let j = 1; j <= len2; j += 1) {
-                for (let i = 1; i <= len1; i += 1) {
+            for (let i = 0; i <= len1; i++) track[0][i] = i;
+            for (let j = 0; j <= len2; j++) track[j][0] = j;
+            for (let j = 1; j <= len2; j++) {
+                for (let i = 1; i <= len1; i++) {
                     const indicator = s1[i - 1] === s2[j - 1] ? 0 : 1;
                     track[j][i] = Math.min(track[j][i - 1] + 1, track[j - 1][i] + 1, track[j - 1][i - 1] + indicator);
                 }
@@ -929,10 +665,31 @@
             return (Math.max(len1, len2) - track[len2][len1]) / Math.max(len1, len2);
         }
 
+        function matchBranches(cleanedInput, branches, similarityThreshold = 0, exactOnly = false) {
+            let bestMatch = null;
+            for (const branch of branches) {
+                if (branch.variants.includes(cleanedInput)) return branch;
+                if (!exactOnly && similarityThreshold > 0) {
+                    const hasSimilar = branch.variants.some(v => getSimilarityRatio(cleanedInput, v) >= similarityThreshold);
+                    if (hasSimilar && !bestMatch) bestMatch = branch;
+                }
+            }
+            return bestMatch;
+        }
+
+        function resolveSpeechTextForItem(item, matchedSource, matchedBranchIndex) {
+            const chineseParts = extractBracketParts(item.chinese);
+            if (matchedSource === 'inside') {
+                if (chineseParts.insides[matchedBranchIndex]) return chineseParts.insides[matchedBranchIndex];
+                if (chineseParts.insides[0]) return chineseParts.insides[0];
+            }
+            if (matchedSource === 'outside' && chineseParts.outside) return chineseParts.outside;
+            return item.chinese;
+        }
+
         function checkAnswer(index) {
             const inputElem = document.getElementById(`input_${index}`);
             if (!inputElem) return;
-
             const inputVal = inputElem.value;
             const tr = document.getElementById(`row_${index}`);
             const item = currentQuizData[index];
@@ -941,32 +698,44 @@
 
             if (!inputVal.trim()) {
                 if (tr) tr.className = "";
+                delete rowSpeechTexts[index];
+                updateStats();
                 return;
             }
 
             const cleanedInput = cleanLoose(inputVal);
-            let isCorrect = false;
+            let matchedInfo = null;
 
-            const chineseVariants = splitVariants(item.chinese).map(s => cleanLoose(s));
-            const pinyinVariants = splitVariants(item.pinyin).map(s => cleanLoose(s));
-            const meaningVariants = splitVariants(item.meaning).map(s => cleanLoose(s));
+            const chineseBranches = getFieldBranches(item.chinese);
+            const pinyinBranches = getFieldBranches(item.pinyin);
+            const meaningBranches = getFieldBranches(item.meaning);
 
             if (mode === 'chinese_to_viet') {
-                isCorrect = meaningVariants.some(variant => {
-                    const cleanTarget = cleanLoose(variant);
-                    if (cleanedInput === cleanTarget) return true;
-                    return getSimilarityRatio(cleanedInput, cleanTarget) >= 0.45;
-                });
+                const m = matchBranches(cleanedInput, meaningBranches, 0.45, false);
+                if (m) matchedInfo = { field: 'meaning', branch: m };
             } else if (mode === 'viet_to_chinese') {
-                isCorrect = chineseVariants.includes(cleanedInput) || 
-                            pinyinVariants.includes(cleanedInput) ||
-                            pinyinVariants.some(p => getSimilarityRatio(cleanedInput, p) >= 0.7);
+                const c = matchBranches(cleanedInput, chineseBranches, 0, true);
+                const pExact = matchBranches(cleanedInput, pinyinBranches, 0, true);
+                const pSim = matchBranches(cleanedInput, pinyinBranches, 0.7, false);
+                const chosen = c || pExact || pSim;
+                if (chosen) {
+                    const field = c ? 'chinese' : 'pinyin';
+                    const branchList = field === 'chinese' ? chineseBranches : pinyinBranches;
+                    matchedInfo = { field, branch: chosen, branchIdx: Math.max(0, branchList.indexOf(chosen)) };
+                }
             } else if (mode === 'listening_mode') {
-                isCorrect = chineseVariants.includes(cleanedInput) || 
-                            pinyinVariants.includes(cleanedInput) ||
-                            meaningVariants.some(variant => getSimilarityRatio(cleanedInput, cleanLoose(variant)) >= 0.45);
+                const c = matchBranches(cleanedInput, chineseBranches, 0, true);
+                const p = matchBranches(cleanedInput, pinyinBranches, 0, true);
+                const m = matchBranches(cleanedInput, meaningBranches, 0.45, false);
+                const chosen = c || p || m;
+                if (chosen) {
+                    const field = c ? 'chinese' : (p ? 'pinyin' : 'meaning');
+                    const branchList = field === 'chinese' ? chineseBranches : (field === 'pinyin' ? pinyinBranches : meaningBranches);
+                    matchedInfo = { field, branch: chosen, branchIdx: Math.max(0, branchList.indexOf(chosen)) };
+                }
             }
 
+            const isCorrect = Boolean(matchedInfo);
             const chineseSpan = document.getElementById(`chinese_${index}`);
             const pinyinSpan = document.getElementById(`pinyin_${index}`);
             const meaningSpan = document.getElementById(`meaning_${index}`);
@@ -976,15 +745,18 @@
             if (pinyinSpan) pinyinSpan.innerText = item.pinyin;
             if (meaningSpan) meaningSpan.innerText = item.meaning;
             if (audioWrapSpan) {
-                audioWrapSpan.innerHTML = `<button class="audio-btn" onclick="speakText('${item.chinese.replace(/'/g, "\\'")}')" title="Nghe">🔊</button>`;
+                audioWrapSpan.innerHTML = `<button class="audio-btn" onclick="speakRow(${index})" title="Nghe">🔊</button>`;
             }
 
             if (isCorrect) {
                 if (tr) tr.className = 'row-correct';
-                if (mode !== 'listening_mode') speakText(item.chinese);
+                const speechText = resolveSpeechTextForItem(item, matchedInfo.branch.source, matchedInfo.branchIdx || 0);
+                rowSpeechTexts[index] = speechText;
+                if (mode !== 'listening_mode') speakText(speechText, true);
                 removeWrongWord(item);
             } else {
                 if (tr) tr.className = 'row-wrong';
+                delete rowSpeechTexts[index];
                 saveWrongWord(item);
             }
 
@@ -995,37 +767,26 @@
         function updateStats() {
             const total = currentQuizData.length;
             let done = 0, correct = 0, wrong = 0;
-
             currentQuizData.forEach((_, index) => {
                 const tr = document.getElementById(`row_${index}`);
-                if (tr && tr.classList.contains('row-correct')) {
-                    done++; correct++;
-                } else if (tr && tr.classList.contains('row-wrong')) {
-                    done++; wrong++;
-                }
+                if (tr && tr.classList.contains('row-correct')) { done++; correct++; }
+                else if (tr && tr.classList.contains('row-wrong')) { done++; wrong++; }
             });
-
             const statTotal = document.getElementById('statTotal');
             const statDone = document.getElementById('statDone');
             const statCorrect = document.getElementById('statCorrect');
             const statWrong = document.getElementById('statWrong');
             const statRate = document.getElementById('statRate');
             const progressBar = document.getElementById('progressBar');
-
             if (statTotal) statTotal.innerText = total;
             if (statDone) statDone.innerText = done;
             if (statCorrect) statCorrect.innerText = correct;
             if (statWrong) statWrong.innerText = wrong;
-
             const rate = done > 0 ? ((correct / done) * 100).toFixed(1) : '0.0';
             if (statRate) statRate.innerText = `${rate}%`;
-
             const percent = total > 0 ? (done / total) * 100 : 0;
             if (progressBar) progressBar.style.width = `${percent}%`;
-
-            if (done === total && total > 0) {
-                stopTimer();
-            }
+            if (done === total && total > 0) stopTimer();
         }
     </script>
 </body>
