@@ -52,9 +52,28 @@
         td.col-hanzi span { font-size: 1.25rem; font-weight: 700; color: #111827; line-height: 1.4; }
         td.col-pinyin { color: #4b5563; font-weight: 500; }
         td.col-viet { color: #1f2937; font-weight: 500; }
-        .input-wrap { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-        .col-input textarea { width: 100%; height: auto; min-height: 40px; padding: 6px 8px; border: none; border-bottom: 2px solid #cbd5e1; border-radius: 0; text-align: left; font-size: 1.25rem; font-weight: 700; font-family: inherit; display: block; background-color: transparent; transition: border-color 0.2s; resize: none; overflow: hidden; white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
-        .col-input textarea:focus { border-bottom-color: var(--primary-color); background-color: rgba(255, 255, 255, 0.8); box-shadow: none; outline: none; }
+        .col-input input[type="text"] {
+            width: 100%;
+            min-height: 40px;
+            padding: 6px 8px;
+            border: none;
+            border-bottom: 2px solid #cbd5e1;
+            border-radius: 0;
+            text-align: left;
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-family: inherit;
+            display: block;
+            background-color: transparent;
+            transition: border-color 0.2s;
+            line-height: 1.4;
+        }
+        .col-input input[type="text"]:focus {
+            border-bottom-color: var(--primary-color);
+            background-color: rgba(255, 255, 255, 0.8);
+            box-shadow: none;
+            outline: none;
+        }
         .audio-btn { background: transparent; border: none; cursor: pointer; font-size: 1.1rem; padding: 2px 6px; margin-left: 4px; border-radius: 6px; display: inline-block; transition: background 0.2s; box-shadow: none; color: var(--primary-color); }
         .audio-btn:hover { background: #fbcfe8; transform: none; }
         #loadingStatus { font-size: 0.88rem; font-weight: 600; }
@@ -77,7 +96,7 @@
             td.col-hanzi span { font-size: 1.0rem; line-height: 1.3; }
             td.col-pinyin { font-size: 0.78rem; line-height: 1.3; }
             td.col-viet { font-size: 0.8rem; line-height: 1.3; }
-            .col-input textarea { padding: 4px 2px; font-size: 1.0rem !important; line-height: 1.3; }
+            .col-input input[type="text"] { padding: 4px 2px; font-size: 1.0rem !important; line-height: 1.3; }
             .audio-btn { font-size: 0.85rem; padding: 1px; }
         }
     </style>
@@ -211,12 +230,7 @@
         let isAudioEnabled = true;
         let audioUnlocked = false;
         let voicesCache = [];
-        let lastComposingIndex = -1;
         const imeState = {};
-
-        function isMobileDevice() {
-            return window.innerWidth <= 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        }
 
         function loadVoices() {
             if ('speechSynthesis' in window) voicesCache = window.speechSynthesis.getVoices() || [];
@@ -234,12 +248,6 @@
                 u.volume = 0;
                 window.speechSynthesis.speak(u);
             } catch (_) {}
-        }
-
-        function autoResizeTextarea(elem) {
-            if (!elem) return;
-            elem.style.height = 'auto';
-            elem.style.height = elem.scrollHeight + 'px';
         }
 
         function fisherYatesShuffle(array) {
@@ -532,7 +540,6 @@
             }
             currentQuizData = processedData;
             rowSpeechTexts = {};
-            lastComposingIndex = -1;
             resetTimer();
             renderTable();
         }
@@ -542,13 +549,12 @@
             if (wrongList.length === 0) { alert("Chúc mừng! Hiện tại bạn không có từ nào bị sai."); return; }
             currentQuizData = fisherYatesShuffle(wrongList);
             rowSpeechTexts = {};
-            lastComposingIndex = -1;
             resetTimer();
             renderTable();
         }
 
         function retryCurrentQuiz() {
-            if (currentQuizData.length > 0) { rowSpeechTexts = {}; lastComposingIndex = -1; resetTimer(); renderTable(); }
+            if (currentQuizData.length > 0) { rowSpeechTexts = {}; resetTimer(); renderTable(); }
         }
 
         function resetAllData() {
@@ -562,29 +568,9 @@
                 document.getElementById('rangeTo').value = fullVocabData.length;
                 sequentialOffset = 0;
                 rowSpeechTexts = {};
-                lastComposingIndex = -1;
                 updateWrongCountBadge();
                 startNewQuiz();
             }
-        }
-
-        function triggerGradeFromMobileEnter(index, textarea, mode) {
-            const state = imeState[index] || { composing: false, lastEnd: 0, lastGradeAt: 0 };
-            const now = Date.now();
-            if (state.composing) return false;
-            if (now - state.lastEnd < 220) return false;
-            if (now - state.lastGradeAt < 350) return false;
-
-            state.lastGradeAt = now;
-            imeState[index] = state;
-
-            const cleanedVal = textarea.value.replace(/\r?\n+$/g, '');
-            if (cleanedVal !== textarea.value) {
-                textarea.value = cleanedVal;
-            }
-            autoResizeTextarea(textarea);
-            gradeAndNext(index, mode, false);
-            return true;
         }
 
         function renderTable() {
@@ -595,7 +581,7 @@
             tbody.innerHTML = '';
 
             currentQuizData.forEach((item, index) => {
-                imeState[index] = { composing: false, lastEnd: 0, lastGradeAt: 0 };
+                imeState[index] = { composing: false, lastEnd: 0 };
                 const tr = document.createElement('tr');
                 tr.id = `row_${index}`;
 
@@ -625,61 +611,44 @@
                     <td id="pinyin_${index}" class="col-pinyin">${displayPinyin}</td>
                     <td id="meaning_${index}" class="col-viet">${displayMeaning}</td>
                     <td class="col-input">
-                        <div class="input-wrap">
-                            <textarea id="input_${index}"
-                                    rows="1"
-                                    enterkeyhint="done"
-                                    autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></textarea>
-                        </div>
+                        <input type="text" id="input_${index}"
+                               enterkeyhint="next"
+                               autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
                     </td>
                 `;
 
-                const textarea = tr.querySelector(`#input_${index}`);
-                if (textarea) {
-                    textarea.addEventListener('compositionstart', () => {
+                const input = tr.querySelector(`#input_${index}`);
+                if (input) {
+                    input.addEventListener('compositionstart', () => {
                         imeState[index].composing = true;
-                        lastComposingIndex = index;
                     });
-                    textarea.addEventListener('compositionend', () => {
+                    input.addEventListener('compositionend', () => {
                         imeState[index].composing = false;
                         imeState[index].lastEnd = Date.now();
-                        autoResizeTextarea(textarea);
                     });
-                    textarea.addEventListener('beforeinput', (event) => {
-                        if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') {
-                            if (isMobileDevice()) {
-                                event.preventDefault();
-                                triggerGradeFromMobileEnter(index, textarea, mode);
-                            }
-                        }
-                    });
-                    textarea.addEventListener('input', () => {
+                    input.addEventListener('input', () => {
                         checkAndStartTimer();
-                        autoResizeTextarea(textarea);
-
-                        if (isMobileDevice() && /\n/.test(textarea.value)) {
-                            const wasComposing = imeState[index].composing || lastComposingIndex === index;
-                            if (!wasComposing) {
-                                triggerGradeFromMobileEnter(index, textarea, mode);
-                            } else {
-                                textarea.value = textarea.value.replace(/\r?\n+/g, '');
-                                autoResizeTextarea(textarea);
-                            }
-                        }
                     });
-                    textarea.addEventListener('keydown', (event) => {
+                    input.addEventListener('keydown', (event) => {
                         if (event.key !== 'Enter' && event.keyCode !== 13) return;
-                        if (isMobileDevice()) {
-                            event.preventDefault();
-                            triggerGradeFromMobileEnter(index, textarea, mode);
-                            return;
-                        }
                         if (event.isComposing || imeState[index].composing) return;
-                        if (Date.now() - imeState[index].lastEnd < 180) {
+                        // Tránh Enter ảo ngay khi vừa chạm chọn chữ trên IME
+                        if (Date.now() - imeState[index].lastEnd < 120) {
                             event.preventDefault();
                             return;
                         }
-                        gradeAndNext(index, mode, true, event);
+                        event.preventDefault();
+                        unlockAudioOnce();
+                        try { checkAnswer(index); } catch (e) { console.error("Lỗi khi chấm điểm:", e); }
+
+                        const nextIndex = index + 1;
+                        const nextInput = document.getElementById(`input_${nextIndex}`);
+                        if (nextInput) {
+                            nextInput.focus();
+                            nextInput.select();
+                            nextInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            if (mode === 'listening_mode' && currentQuizData[nextIndex]) speakRow(nextIndex);
+                        }
                     });
                 }
 
@@ -691,25 +660,10 @@
             });
 
             updateStats();
-            if (currentQuizData.length > 0 && !isMobileDevice()) {
+            if (currentQuizData.length > 0) {
                 const firstInput = document.getElementById('input_0');
-                if (firstInput) { firstInput.focus(); autoResizeTextarea(firstInput); }
+                if (firstInput) firstInput.focus();
                 if (mode === 'listening_mode') speakRow(0);
-            }
-        }
-
-        function gradeAndNext(currentIndex, mode, moveNext = true, event = null) {
-            if (event) event.preventDefault();
-            unlockAudioOnce();
-            try { checkAnswer(currentIndex); } catch (e) { console.error("Lỗi khi chấm điểm:", e); }
-            if (!moveNext) return;
-            const nextIndex = currentIndex + 1;
-            const nextInput = document.getElementById(`input_${nextIndex}`);
-            if (nextInput) {
-                nextInput.focus();
-                autoResizeTextarea(nextInput);
-                nextInput.select();
-                if (mode === 'listening_mode' && currentQuizData[nextIndex]) speakRow(nextIndex);
             }
         }
 
@@ -824,7 +778,6 @@
                 saveWrongWord(item);
             }
 
-            autoResizeTextarea(inputElem);
             updateStats();
         }
 
