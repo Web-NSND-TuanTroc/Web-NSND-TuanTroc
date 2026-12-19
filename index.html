@@ -336,7 +336,6 @@
             table { font-size: 0.85rem; table-layout: fixed; }
             th, td { padding: 10px 4px; vertical-align: middle; }
             
-            /* Tỷ lệ cột tối ưu gọn gàng trên mobile */
             .col-stt { width: 32px; font-size: 0.75rem; }
             .col-hanzi { width: 28%; }
             .col-pinyin { width: 20%; }
@@ -935,7 +934,6 @@
                                 enterkeyhint="next" 
                                 autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
                                 oninput="checkAndStartTimer(); autoResizeTextarea(this);"
-                                onblur="checkAnswer(${index})"
                                 onkeydown="handleInputEnter(event, ${index}, '${mode}')"></textarea>
                     </td>
                 `;
@@ -944,13 +942,12 @@
                 if (textarea) {
                     textarea.addEventListener('compositionend', () => {
                         autoResizeTextarea(textarea);
-                        checkAnswer(index);
                     });
                 }
 
                 const audioWrapSpan = tr.querySelector(`#audio_wrap_${index}`);
                 if (mode === 'chinese_to_viet' || mode === 'listening_mode') {
-                    if(audioWrapSpan) {
+                    if (audioWrapSpan) {
                         audioWrapSpan.innerHTML = `<button class="audio-btn" onclick="speakRow(${index})" title="Nghe">🔊</button>`;
                     }
                 }
