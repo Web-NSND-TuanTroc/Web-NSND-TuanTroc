@@ -295,7 +295,8 @@
             unlockAudioOnce();
             const item = currentQuizData[index];
             if (!item) return;
-            const textToSpeak = rowSpeechTexts[index] || extractOutsideText(item.chinese) || item.chinese;
+            const options = extractAllOptions(item.chinese);
+            const textToSpeak = rowSpeechTexts[index] || options[0] || item.chinese;
             speakText(textToSpeak, true);
         }
 
@@ -353,22 +354,21 @@
                       .trim();
         }
 
-        function extractBracketParts(str) {
+        // Tách chuỗi thành danh sách các phương án theo đúng thứ tự xuất hiện: [ngoài ngoặc, ngoặc 1, ngoặc 2, ...]
+        function extractAllOptions(str) {
             const src = normalizeInvisible(str);
-            if (!src) return { outside: '', insides: [] };
+            if (!src) return [];
             const regex = /\(([^)]*)\)|（([^）]*)）|\[([^\]]*)\]|【([^】]*)】/g;
-            const insides = [];
+            const options = [];
+            const outside = src.replace(regex, ' ').replace(/\s+/g, ' ').trim();
+            if (outside) options.push(outside);
+
             let match;
             while ((match = regex.exec(src)) !== null) {
                 const content = (match[1] ?? match[2] ?? match[3] ?? match[4] ?? '').trim();
-                if (content) insides.push(content);
+                if (content) options.push(content);
             }
-            const outside = src.replace(regex, '').replace(/\s+/g, ' ').trim();
-            return { outside, insides };
-        }
-
-        function extractOutsideText(str) {
-            return extractBracketParts(str).outside;
+            return options;
         }
 
         function buildSegmentVariants(segmentStr) {
@@ -387,12 +387,15 @@
         }
 
         function getFieldBranches(str) {
-            const { outside, insides } = extractBracketParts(str);
-            const branches = [];
-            if (outside) branches.push({ source: 'outside', raw: outside, variants: buildSegmentVariants(outside) });
-            insides.forEach(inside => branches.push({ source: 'inside', raw: inside, variants: buildSegmentVariants(inside) }));
-            if (branches.length === 0 && str) branches.push({ source: 'outside', raw: str, variants: buildSegmentVariants(str) });
-            return branches;
+            const options = extractAllOptions(str);
+            if (options.length === 0 && str) {
+                return [{ index: 0, raw: str, variants: buildSegmentVariants(str) }];
+            }
+            return options.map((raw, index) => ({
+                index,
+                raw,
+                variants: buildSegmentVariants(raw)
+            }));
         }
 
         window.onload = function() {
@@ -686,14 +689,16 @@
             return bestMatch;
         }
 
-        function resolveSpeechTextForItem(item, matchedSource, matchedBranchIndex) {
-            const chineseParts = extractBracketParts(item.chinese);
-            if (matchedSource === 'inside') {
-                if (chineseParts.insides[matchedBranchIndex]) return chineseParts.insides[matchedBranchIndex];
-                if (chineseParts.insides[0]) return chineseParts.insides[0];
+        function resolveSpeechTextForItem(item, matchedField, matchedBranchIndex) {
+            const chineseOptions = extractAllOptions(item.chinese);
+            if (chineseOptions.length === 0) return item.chinese;
+
+            if (matchedField === 'chinese' || matchedField === 'pinyin') {
+                if (typeof matchedBranchIndex === 'number' && chineseOptions[matchedBranchIndex]) {
+                    return chineseOptions[matchedBranchIndex];
+                }
             }
-            if (matchedSource === 'outside' && chineseParts.outside) return chineseParts.outside;
-            return item.chinese;
+            return chineseOptions[0];
         }
 
         function checkAnswer(index) {
@@ -721,7 +726,7 @@
 
             if (mode === 'chinese_to_viet') {
                 const m = matchBranches(cleanedInput, meaningBranches, 0.45, false);
-                if (m) matchedInfo = { field: 'meaning', branch: m };
+                if (m) matchedInfo = { field: 'meaning', branch: m, branchIdx: m.index };
             } else if (mode === 'viet_to_chinese') {
                 const c = matchBranches(cleanedInput, chineseBranches, 0, true);
                 const pExact = matchBranches(cleanedInput, pinyinBranches, 0, true);
@@ -729,8 +734,7 @@
                 const chosen = c || pExact || pSim;
                 if (chosen) {
                     const field = c ? 'chinese' : 'pinyin';
-                    const branchList = field === 'chinese' ? chineseBranches : pinyinBranches;
-                    matchedInfo = { field, branch: chosen, branchIdx: Math.max(0, branchList.indexOf(chosen)) };
+                    matchedInfo = { field, branch: chosen, branchIdx: chosen.index };
                 }
             } else if (mode === 'listening_mode') {
                 const c = matchBranches(cleanedInput, chineseBranches, 0, true);
@@ -739,8 +743,7 @@
                 const chosen = c || p || m;
                 if (chosen) {
                     const field = c ? 'chinese' : (p ? 'pinyin' : 'meaning');
-                    const branchList = field === 'chinese' ? chineseBranches : (field === 'pinyin' ? pinyinBranches : meaningBranches);
-                    matchedInfo = { field, branch: chosen, branchIdx: Math.max(0, branchList.indexOf(chosen)) };
+                    matchedInfo = { field, branch: chosen, branchIdx: chosen.index };
                 }
             }
 
@@ -757,7 +760,7 @@
 
             if (isCorrect) {
                 if (tr) tr.className = 'row-correct';
-                const speechText = resolveSpeechTextForItem(item, matchedInfo.branch.source, matchedInfo.branchIdx || 0);
+                const speechText = resolveSpeechTextForItem(item, matchedInfo.field, matchedInfo.branchIdx);
                 rowSpeechTexts[index] = speechText;
                 if (mode !== 'listening_mode') speakText(speechText, true);
                 removeWrongWord(item);
